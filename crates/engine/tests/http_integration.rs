@@ -18,6 +18,7 @@ async fn create_test_state() -> (Arc<AppState>, DatabasePool) {
         repo,
         pool: Arc::new(pool.clone()),
         sea_db,
+        kafka_producer: None,
     });
     (state, pool)
 }

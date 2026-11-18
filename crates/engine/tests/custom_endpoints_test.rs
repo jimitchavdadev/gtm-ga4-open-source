@@ -18,6 +18,7 @@ async fn setup_app() -> axum::Router {
         repo,
         pool: Arc::new(pool),
         sea_db,
+        kafka_producer: None,
     });
     build_router(state)
 }

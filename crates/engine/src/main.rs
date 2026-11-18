@@ -42,10 +42,32 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         DatabasePool::new_file(path)?
     };
     let repo = EventRepository::new(pool.clone());
+
+    let kafka_config = analytics_engine::kafka::KafkaConfig::from_env();
+    let kafka_producer = if let Some(ref kcfg) = kafka_config {
+        match analytics_engine::kafka::KafkaProducerClient::new(kcfg) {
+            Ok(client) => {
+                println!("⚡ Kafka Producer initialized on topic '{}' at {}", kcfg.topic, kcfg.brokers);
+                if let Ok(consumer_worker) = analytics_engine::kafka::KafkaConsumerWorker::new(kcfg, sea_db.clone()) {
+                    consumer_worker.spawn();
+                    println!("📥 Kafka Background Consumer Worker spawned for PostgreSQL streaming persistence");
+                }
+                Some(Arc::new(client))
+            }
+            Err(e) => {
+                eprintln!("⚠️ Failed to initialize Kafka producer: {}, falling back to direct DB", e);
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     let state = Arc::new(AppState {
         repo,
         pool: Arc::new(pool),
         sea_db,
+        kafka_producer,
     });
 
     let app = build_router(state);

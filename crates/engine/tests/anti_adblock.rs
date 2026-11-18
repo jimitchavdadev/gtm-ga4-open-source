@@ -94,6 +94,7 @@ async fn test_http_custom_and_cloaked_endpoints() {
         repo,
         pool: Arc::new(pool.clone()),
         sea_db,
+        kafka_producer: None,
     });
     let app = build_router(state);
 

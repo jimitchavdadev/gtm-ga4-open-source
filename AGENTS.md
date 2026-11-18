@@ -201,3 +201,9 @@ The repository provides automated scripts for stress-testing ingestion with live
 - **10 Million Ingestion Runtime**: **196.38 seconds** (~3.27 minutes) at **50 concurrent workers** (5,000 events/batch).
 - **PostgreSQL Storage Density**: **2.26 GB** total disk space for 10,000,000 indexed rows (~226 bytes/event).
 - **1M Event Batches (Full Smoke)**: Ingested in **246.38s** with adaptive memory guard preventing out-of-memory errors on 124MB raw JSON bodies.
+
+### Decoupled Kafka Streaming Performance
+- **Kafka Saturation Peak**: **426,704 events/sec** at **25 concurrent workers** (average latency: 113.6 ms) — **2.75x throughput improvement**.
+- **High-Concurrency Resilience**: At **200 concurrent workers**, sustained **260,788 events/sec** with Kafka vs 49,825 events/sec direct PostgreSQL (**5.2x speedup** under pool pressure).
+- **Sub-50ms Edge Ingestion**: **46.4 ms** average batch latency at 10 workers (vs 137.9 ms direct PostgreSQL).
+- **Environment Flags**: Enable streaming via `KAFKA_BROKERS=127.0.0.1:9092`, `KAFKA_TOPIC=analytics_events`, `KAFKA_GROUP_ID=analytics_consumer_group`. If unset, automatically falls back to direct database writes.

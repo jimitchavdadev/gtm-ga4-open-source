@@ -21,6 +21,7 @@ pub struct AppState {
     pub repo: EventRepository,
     pub pool: Arc<DbPool>,
     pub sea_db: sea_orm::DatabaseConnection,
+    pub kafka_producer: Option<Arc<crate::kafka::KafkaProducerClient>>,
 }
 
 fn extract_payload_string(body: &Bytes, params: &HashMap<String, String>) -> String {
@@ -50,16 +51,23 @@ fn process_raw_hit(state: &AppState, mut raw: String) {
             .unwrap_or("default_prop")
             .to_string();
         let _ = state.repo.insert_event(&property_id, None, &ev);
-        let sea_db = state.sea_db.clone();
-        tokio::spawn(async move {
-            let _ = crate::db::sea::event_repo::SeaEventRepo::insert_event(
-                &sea_db,
-                &property_id,
-                None,
-                &ev,
-            )
-            .await;
-        });
+        if let Some(ref producer) = state.kafka_producer {
+            let p = producer.clone();
+            tokio::spawn(async move {
+                let _ = p.send_event(&ev).await;
+            });
+        } else {
+            let sea_db = state.sea_db.clone();
+            tokio::spawn(async move {
+                let _ = crate::db::sea::event_repo::SeaEventRepo::insert_event(
+                    &sea_db,
+                    &property_id,
+                    None,
+                    &ev,
+                )
+                .await;
+            });
+        }
     }
 }
 
@@ -154,13 +162,17 @@ pub async fn handle_mp_collect(
             parsed_events.push(event);
         }
 
-        let _ = crate::db::sea::event_repo::SeaEventRepo::insert_batch(
-            &state.sea_db,
-            "default_prop",
-            None,
-            &parsed_events,
-        )
-        .await;
+        if let Some(ref producer) = state.kafka_producer {
+            let _ = producer.send_batch(&parsed_events).await;
+        } else {
+            let _ = crate::db::sea::event_repo::SeaEventRepo::insert_batch(
+                &state.sea_db,
+                "default_prop",
+                None,
+                &parsed_events,
+            )
+            .await;
+        }
     }
 
     StatusCode::NO_CONTENT

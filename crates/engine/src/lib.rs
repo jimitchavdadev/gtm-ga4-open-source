@@ -9,6 +9,7 @@ pub mod ga4_api;
 pub mod gtm;
 pub mod gtm_enterprise;
 pub mod identity;
+pub mod kafka;
 pub mod modeling;
 pub mod pipeline;
 pub mod redaction;

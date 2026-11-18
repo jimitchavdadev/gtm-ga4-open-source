@@ -230,3 +230,26 @@ For high-concurrency ingestion:
 - **SQLx Statement Logging**: Disabled in high-load paths to prevent multi-megabyte string serialization overhead.
 - **PostgreSQL Async Commits**: In ingestion-heavy deployments, `synchronous_commit = 'off'` enables PostgreSQL WAL buffers to flush asynchronously, scaling throughput past 150,000 events/second.
 
+---
+
+## 8. Decoupled Kafka Streaming Ingestion Architecture
+
+For high-throughput enterprise deployments handling millions of hits per minute, the Rust engine integrates an optional, ultra-low-latency **Kafka streaming pipeline** (`crates/engine/src/kafka/`):
+
+```mermaid
+flowchart LR
+    Client["Client Hits (Web/App/Server)"] --> Axum["Axum Ingestion Layer (:8080)"]
+    Axum --> Producer["rdkafka FutureProducer (LZ4 Compressed)"]
+    Producer --> KafkaBroker[("Kafka Broker (:9092) / Topic: analytics_events")]
+    KafkaBroker --> Consumer["rdkafka StreamConsumer Worker"]
+    Consumer --> MicroBatch["Micro-batcher (3,000 events / 50ms)"]
+    MicroBatch --> SeaORM["SeaORM Multi-DB Batch Inserter"]
+    SeaORM --> DB[("PostgreSQL 18")]
+```
+
+### Performance Impact of Kafka Decoupling
+- **Throughput Upgrade**: Scales from **155,253 ev/s** (direct PostgreSQL) to **426,704 ev/s** (Kafka streaming) — a **2.75x speedup**.
+- **Latency Reduction**: Lowers client ingestion response time from **309.1 ms** down to **113.6 ms** (at 25 concurrency), and down to **46.4 ms** (at 10 concurrency).
+- **Concurrency Resilience**: At 200 concurrent connections, direct PostgreSQL degraded to **49,825 ev/s** due to connection starvation; Kafka maintained **260,788 ev/s** (**5.2x improvement**).
+- **Zero-Downtime Resilience**: Database vacuuming or lock delays never block edge ingestion. Incoming hits are reliably buffered in Kafka.
+

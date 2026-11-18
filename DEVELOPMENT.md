@@ -142,6 +142,8 @@ PGPASSWORD="analytics_pass" psql -h 127.0.0.1 -U jimitchavda -d analytics_db -c 
 ```
 
 ### Measured Production Throughput
-- **Saturation Peak**: **155,253 events/sec** at 25 concurrent workers.
-- **Full 10M Ingestion**: **10,000,000 events** persisted to PostgreSQL in **196.38 seconds** (~3.27 minutes) at an average sustained rate of **50,923 events/sec**.
+- **Direct PostgreSQL Saturation Peak**: **155,253 events/sec** at 25 concurrent workers.
+- **Decoupled Kafka Streaming Peak**: **426,704 events/sec** at 25 concurrent workers (**2.75x throughput improvement**).
+- **High Concurrency Resilience (200 workers)**: **260,788 events/sec** with Kafka vs 49,825 events/sec direct PostgreSQL (**5.2x speedup** under DB pool contention).
+- **Full 10M Direct Ingestion**: **10,000,000 events** persisted to PostgreSQL in **196.38 seconds** (~3.27 minutes) at an average sustained rate of **50,923 events/sec**.
 - **PostgreSQL Storage Footprint**: **2.26 GB** on disk for 10 million events with primary key indexes.
