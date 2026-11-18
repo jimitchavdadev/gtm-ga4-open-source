@@ -53,6 +53,14 @@ fn process_raw_hit(state: &AppState, mut raw: String) {
             });
         }
 
+        if let Some(ref ch) = state.clickhouse {
+            let ch_clone = ch.clone();
+            let ev_clone = ev.clone();
+            tokio::spawn(async move {
+                let _ = ch_clone.insert_events_batch(&[ev_clone]).await;
+            });
+        }
+
         if let Some(ref producer) = state.kafka_producer {
             let p = producer.clone();
             tokio::spawn(async move {

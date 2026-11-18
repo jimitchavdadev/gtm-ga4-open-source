@@ -84,6 +84,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         (None, None)
     };
 
+    let ch_config = analytics_engine::clickhouse::ClickHouseConfig::from_env();
+    let clickhouse = if let Some(ch_cfg) = ch_config {
+        match analytics_engine::clickhouse::ClickHouseClient::new(ch_cfg) {
+            Ok(client) => {
+                if client.ping().await.is_ok() {
+                    let k_brokers = kafka_config.as_ref().map(|k| k.brokers.as_str());
+                    if let Err(e) = analytics_engine::clickhouse::bootstrap_clickhouse_schema(&client, k_brokers).await {
+                        eprintln!("⚠️ ClickHouse schema bootstrap warning: {}", e);
+                    } else {
+                        println!("⚡ ClickHouse Connected: OLAP MergeTree & Rollup Views initialized");
+                    }
+                }
+                Some(Arc::new(client))
+            }
+            Err(e) => {
+                eprintln!("⚠️ Failed to connect to ClickHouse: {}", e);
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     let state = Arc::new(AppState {
         repo,
         pool: Arc::new(pool),
@@ -91,6 +114,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         kafka_producer,
         redis_realtime,
         redis_cache,
+        clickhouse,
     });
 
     let app = build_router(state);

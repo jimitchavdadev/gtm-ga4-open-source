@@ -1,5 +1,6 @@
 pub mod anti_adblock;
 pub mod attribution;
+pub mod clickhouse;
 pub mod consent;
 pub mod crypto;
 pub mod db;

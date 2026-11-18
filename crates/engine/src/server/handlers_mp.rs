@@ -43,6 +43,14 @@ pub async fn handle_mp_collect(
             });
         }
 
+        if let Some(ref ch) = state.clickhouse {
+            let ch_clone = ch.clone();
+            let batch_clone = parsed_events.clone();
+            tokio::spawn(async move {
+                let _ = ch_clone.insert_events_batch(&batch_clone).await;
+            });
+        }
+
         if let Some(ref producer) = state.kafka_producer {
             let _ = producer.send_batch(&parsed_events).await;
         } else {

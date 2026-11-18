@@ -89,6 +89,7 @@ async fn test_http_realtime_with_redis_integration() {
         kafka_producer: None,
         redis_realtime: Some(tracker.clone()),
         redis_cache: Some(cache),
+        clickhouse: None,
     });
     let app = build_router(state);
 
