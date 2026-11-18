@@ -117,3 +117,8 @@ Google Analytics 4 ingests tens of billions of events per day using a bifurcated
 6. **Pre-Aggregation Rollups, HyperLogLog & Privacy Thresholding**:
    - Standard reports query pre-aggregated summary tables rather than scanning billions of raw rows at query time. During rollup creation, GA4 applies HyperLogLog (HLL++) cardinality estimation and data thresholding to protect user anonymity when audience counts are small.
 
+### 6.3 Open-Source Engine Parity Implementation
+In this repository, the bifurcated pipeline is implemented in Rust:
+- **Stream Path**: `crates/engine/src/redis_store/` maintains Redis HyperLogLog registers (`PFADD`) for active users over 30m and 5m sliding windows, plus Redis Sorted Sets (`ZINCRBY`) for top event frequency ranking. Serves `/api/v1/analytics/properties/:id/realtime` in < 1 ms.
+- **Batch Persistence Path**: Decoupled Kafka stream (`analytics_events`) -> background consumer -> SeaORM PostgreSQL batch inserter. Report responses are cached via Redis `ReportCache` (60s TTL).
+

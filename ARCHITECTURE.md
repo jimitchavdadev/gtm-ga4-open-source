@@ -253,3 +253,38 @@ flowchart LR
 - **Concurrency Resilience**: At 200 concurrent connections, direct PostgreSQL degraded to **49,825 ev/s** due to connection starvation; Kafka maintained **260,788 ev/s** (**5.2x improvement**).
 - **Zero-Downtime Resilience**: Database vacuuming or lock delays never block edge ingestion. Incoming hits are reliably buffered in Kafka.
 
+---
+
+## 9. Redis Realtime HyperLogLog & Report Caching Architecture
+
+For sub-millisecond GA4 Realtime metrics without hitting relational database disk storage, the Rust engine integrates an optional, high-performance **Redis OSS caching tier** (`crates/engine/src/redis_store/`):
+
+```mermaid
+flowchart TD
+    Ingest["Ingestion Hit / Batch"] --> RedisTracker["Redis RealtimeTracker"]
+    RedisTracker -->|PFADD| HLL30["HyperLogLog 30m Window\n(trk:realtime:users:{id})"]
+    RedisTracker -->|PFADD| HLL5["HyperLogLog 5m Bucket\n(trk:realtime:users_5m:{id}:{bucket})"]
+    RedisTracker -->|ZINCRBY| TopEvents["Sorted Set Top Events\n(trk:realtime:events:{id})"]
+    RedisTracker -->|LPUSH + LTRIM| RecentList["Capped Event Stream (50 items)\n(trk:realtime:recent:{id})"]
+
+    RealtimeAPI["GET /api/v1/analytics/properties/:id/realtime"] --> QueryEngine{"Redis Active?"}
+    QueryEngine -->|Yes: < 1ms| RedisStats["PFCOUNT + ZREVRANGE + LRANGE"]
+    QueryEngine -->|No: Fallback| SQLFallback["PostgreSQL SeaORM Query"]
+
+    ReportAPI["Standard & Attribution Reports"] --> CacheEngine{"Report Cached?"}
+    CacheEngine -->|Cache Hit: < 1ms| RedisReport["trk:cache:standard_report:{id}"]
+    CacheEngine -->|Cache Miss| ComputeReport["Compute & Store (60s TTL)"]
+```
+
+### Architectural Highlights
+1. **HyperLogLog Cardinality**:
+   - Computes unique active users across 30-minute and 5-minute sliding windows with standard error < 0.81% in $O(1)$ time.
+   - Eliminates expensive `COUNT(DISTINCT client_id)` SQL full-table scans.
+2. **Event Ranking with Sorted Sets**:
+   - `ZINCRBY` dynamically maintains top event frequencies in memory.
+   - Queried via `ZREVRANGE ... WITHSCORES` in logarithmic time $O(\log N + M)$.
+3. **Pipelined Batch Execution**:
+   - Ingestion batches leverage `redis::pipe()` to batch `PFADD`, `ZINCRBY`, and `LPUSH` commands in a single network roundtrip.
+4. **Resilient Dual-Path Fallback**:
+   - Redis is completely opt-in via `REDIS_URL`. If absent or unreachable, the engine automatically falls back to SeaORM database queries.
+

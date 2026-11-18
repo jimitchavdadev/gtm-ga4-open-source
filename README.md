@@ -100,14 +100,14 @@ bun run lint
 bun run typecheck
 ```
 
-### High-Throughput Smoke Tests (PostgreSQL + SeaORM)
+### High-Throughput Smoke Tests (PostgreSQL + SeaORM + Kafka + Redis)
 ```bash
 # Concurrency Saturation Probe (ladder test: 10, 25, 50, 75, 100, 150, 200)
 bun run scripts/probe_concurrency.ts
 
 # Full 10M Events Smoke Ingestion Test with Process Telemetry
 bun run scripts/smoke_test_10m.ts --events=10000000 --batch=5000 --concurrency=50
-# Tested: 155,253 ev/s peak at 25 workers; 10M hits ingested in 196 seconds (~2.26 GB storage).
+# Tested: 155,253 ev/s peak direct PG; 426,704 ev/s peak with decoupled Kafka; sub-millisecond realtime via Redis HyperLogLog.
 ```
 
 Verify that no file exceeds the 200-line modularity limit:

@@ -19,6 +19,8 @@ async fn create_test_state() -> (Arc<AppState>, DatabasePool) {
         pool: Arc::new(pool.clone()),
         sea_db,
         kafka_producer: None,
+        redis_realtime: None,
+        redis_cache: None,
     });
     (state, pool)
 }

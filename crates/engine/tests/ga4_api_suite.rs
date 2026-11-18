@@ -19,6 +19,8 @@ async fn setup_app() -> (axum::Router, DatabasePool) {
         pool: Arc::new(pool.clone()),
         sea_db,
         kafka_producer: None,
+        redis_realtime: None,
+        redis_cache: None,
     });
     (build_router(state), pool)
 }

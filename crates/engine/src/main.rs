@@ -63,11 +63,34 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         None
     };
 
+    let redis_config = analytics_engine::redis_store::RedisConfig::from_env();
+    let (redis_realtime, redis_cache) = if let Some(rcfg) = redis_config {
+        match analytics_engine::redis_store::RedisClient::new(rcfg).await {
+            Ok(client) => {
+                if client.ping().await.is_ok() {
+                    println!("⚡ Redis Connected: Realtime HyperLogLog & Report Cache active");
+                }
+                (
+                    Some(Arc::new(analytics_engine::redis_store::RealtimeTracker::new(client.clone()))),
+                    Some(Arc::new(analytics_engine::redis_store::ReportCache::new(client))),
+                )
+            }
+            Err(e) => {
+                eprintln!("⚠️ Failed to connect to Redis: {}, falling back to direct DB", e);
+                (None, None)
+            }
+        }
+    } else {
+        (None, None)
+    };
+
     let state = Arc::new(AppState {
         repo,
         pool: Arc::new(pool),
         sea_db,
         kafka_producer,
+        redis_realtime,
+        redis_cache,
     });
 
     let app = build_router(state);

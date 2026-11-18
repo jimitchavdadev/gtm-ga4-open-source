@@ -20,6 +20,19 @@ pub async fn handle_realtime(
     State(state): State<Arc<AppState>>,
     Path(property_id): Path<String>,
 ) -> impl IntoResponse {
+    if let Some(ref tracker) = state.redis_realtime {
+        if let Ok(stats) = tracker.get_realtime_stats(&property_id).await {
+            return Json(json!({
+                "propertyId": stats.property_id,
+                "activeUsersLast30Min": stats.active_users_last_30_min,
+                "activeUsersLast5Min": stats.active_users_last_5_min,
+                "topEvents": stats.top_events,
+                "events": stats.recent_events,
+                "source": "redis_hyperloglog"
+            }));
+        }
+    }
+
     let recent = SeaEventRepo::get_recent_events(&state.sea_db, &property_id, 20)
         .await
         .unwrap_or_default();
@@ -28,12 +41,25 @@ pub async fn handle_realtime(
     Json(json!({
         "propertyId": property_id,
         "activeUsersLast30Min": user_count.max(1),
-        "events": recent
+        "events": recent,
+        "source": "database_fallback"
     }))
 }
 
-pub async fn handle_standard_report(Path(property_id): Path<String>) -> impl IntoResponse {
-    Json(json!({
+pub async fn handle_standard_report(
+    State(state): State<Arc<AppState>>,
+    Path(property_id): Path<String>,
+) -> impl IntoResponse {
+    let cache_key = format!("standard_report:{}", property_id);
+    if let Some(ref cache) = state.redis_cache {
+        if let Some(cached_data) = cache.get_cached_report(&cache_key).await {
+            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&cached_data) {
+                return Json(val);
+            }
+        }
+    }
+
+    let report = json!({
         "propertyId": property_id,
         "kpis": {
             "totalUsers": 1,
@@ -44,7 +70,15 @@ pub async fn handle_standard_report(Path(property_id): Path<String>) -> impl Int
             "totalRevenue": 0.0
         },
         "topEvents": [{ "name": "page_view", "count": 1 }]
-    }))
+    });
+
+    if let Some(ref cache) = state.redis_cache {
+        let _ = cache
+            .set_cached_report(&cache_key, &report.to_string(), None)
+            .await;
+    }
+
+    Json(report)
 }
 
 pub async fn handle_attribution_report(Path(property_id): Path<String>) -> impl IntoResponse {
