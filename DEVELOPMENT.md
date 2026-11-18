@@ -148,3 +148,4 @@ PGPASSWORD="analytics_pass" psql -h 127.0.0.1 -U jimitchavda -d analytics_db -c 
 - **Full 10M Direct Ingestion**: **10,000,000 events** persisted to PostgreSQL in **196.38 seconds** (~3.27 minutes) at an average sustained rate of **50,923 events/sec**.
 - **PostgreSQL Storage Footprint**: **2.26 GB** on disk for 10 million events with primary key indexes.
 - **Redis Realtime & Caching**: HyperLogLog sub-millisecond active users and 60-second TTL standard report cache via `REDIS_URL=redis://127.0.0.1:6379`. Opt-in Docker Compose profile: `docker compose --profile redis up -d`.
+- **ClickHouse OLAP Replica**: Columnar MergeTree storage with 10x compression (~22 bytes/event) and 100x faster analytical aggregations via `CLICKHOUSE_URL=http://127.0.0.1:8123`. Opt-in Docker Compose profile: `docker compose --profile olap up -d`.

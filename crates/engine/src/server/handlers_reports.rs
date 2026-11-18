@@ -59,6 +59,17 @@ pub async fn handle_standard_report(
         }
     }
 
+    if let Some(ref ch) = state.clickhouse {
+        if let Ok(ch_report) = crate::clickhouse::ClickHouseAnalytics::build_standard_report(ch, &property_id).await {
+            if let Some(ref cache) = state.redis_cache {
+                let _ = cache
+                    .set_cached_report(&cache_key, &ch_report.to_string(), None)
+                    .await;
+            }
+            return Json(ch_report);
+        }
+    }
+
     let report = json!({
         "propertyId": property_id,
         "kpis": {

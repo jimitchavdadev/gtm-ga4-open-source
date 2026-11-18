@@ -21,6 +21,7 @@ async fn create_test_state() -> (Arc<AppState>, DatabasePool) {
         kafka_producer: None,
         redis_realtime: None,
         redis_cache: None,
+        clickhouse: None,
     });
     (state, pool)
 }

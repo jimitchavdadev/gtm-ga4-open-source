@@ -97,6 +97,7 @@ async fn test_http_custom_and_cloaked_endpoints() {
         kafka_producer: None,
         redis_realtime: None,
         redis_cache: None,
+        clickhouse: None,
     });
     let app = build_router(state);
 

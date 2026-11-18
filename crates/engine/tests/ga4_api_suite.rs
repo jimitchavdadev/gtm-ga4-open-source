@@ -21,6 +21,7 @@ async fn setup_app() -> (axum::Router, DatabasePool) {
         kafka_producer: None,
         redis_realtime: None,
         redis_cache: None,
+        clickhouse: None,
     });
     (build_router(state), pool)
 }

@@ -12,4 +12,5 @@ pub struct AppState {
     pub kafka_producer: Option<Arc<KafkaProducerClient>>,
     pub redis_realtime: Option<Arc<RealtimeTracker>>,
     pub redis_cache: Option<Arc<ReportCache>>,
+    pub clickhouse: Option<Arc<crate::clickhouse::ClickHouseClient>>,
 }
