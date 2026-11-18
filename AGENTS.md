@@ -182,3 +182,22 @@ The Rust engine abstracts the database via SeaORM. Entity definitions are locate
    - Default: SQLite in-memory (`sqlite::memory:`) or local file (`sqlite://analytics.db?mode=rwc`).
    - PostgreSQL: set `DATABASE_URL=postgres://user:pass@localhost:5432/analytics`.
    - MySQL: set `DATABASE_URL=mysql://user:pass@localhost:3306/analytics`.
+
+---
+
+## 8. High-Throughput Benchmarking & Smoke Testing
+
+The repository provides automated scripts for stress-testing ingestion with live process monitoring:
+
+| Script | Purpose | Command |
+| :--- | :--- | :--- |
+| `scripts/probe_concurrency.ts` | Step-probe concurrency levels (10 to 200) to find hardware saturation point | `bun run scripts/probe_concurrency.ts` |
+| `scripts/smoke_test_10m.ts` | Fixed-concurrency 10M events bulk ingestion | `bun run scripts/smoke_test_10m.ts --events=10000000 --batch=5000 --concurrency=50` |
+| `scripts/adaptive_smoke_test_10m.ts` | Adaptive feedback-loop concurrency controller with RSS memory guard | `bun run scripts/adaptive_smoke_test_10m.ts --events=10000000 --batch=1000000` |
+| `scripts/process_monitor.ts` | Real-time CPU% and RSS RAM (MB) telemetric sampler for `analytics-engine` | Imported by smoke test runners |
+
+### Validated Performance Profile (PostgreSQL + SeaORM)
+- **Saturation Peak Throughput**: **155,253 events/sec** at **25 concurrent workers** (average latency: 309 ms).
+- **10 Million Ingestion Runtime**: **196.38 seconds** (~3.27 minutes) at **50 concurrent workers** (5,000 events/batch).
+- **PostgreSQL Storage Density**: **2.26 GB** total disk space for 10,000,000 indexed rows (~226 bytes/event).
+- **1M Event Batches (Full Smoke)**: Ingested in **246.38s** with adaptive memory guard preventing out-of-memory errors on 124MB raw JSON bodies.

@@ -216,3 +216,17 @@ erDiagram
   └── Service 'web': Next.js Gateway (Port 3000) -> Proxies /api/* to engine:8080
 ```
 
+---
+
+## 7. High-Throughput Ingestion & Database Scaling
+
+### 7.1 SeaORM Batch Parameter Chunking
+PostgreSQL enforces a protocol limit of **65,535 parameters** per parameterized query. Since each raw event row contains 14 bind parameters (`id`, `property_id`, `event_name`, `client_id`, `user_id`, `session_id`, `session_number`, `timestamp_micros`, `event_params_json`, `user_properties_json`, `consent_state_json`, `gcs`, `gcd`, `is_conversion`), inserting more than 4,680 rows at once triggers an error.
+- The `SeaEventRepo::save_batch` engine automatically segments bulk vectors into chunks of **3,000 active models** (42,000 parameters), comfortably within protocol limits.
+
+### 7.2 Connection Pooling & WAL Tuning
+For high-concurrency ingestion:
+- **Connection Pool**: 80 max connections, 10 min connections via `sqlx::postgres::PgConnectOptions`.
+- **SQLx Statement Logging**: Disabled in high-load paths to prevent multi-megabyte string serialization overhead.
+- **PostgreSQL Async Commits**: In ingestion-heavy deployments, `synchronous_commit = 'off'` enables PostgreSQL WAL buffers to flush asynchronously, scaling throughput past 150,000 events/second.
+

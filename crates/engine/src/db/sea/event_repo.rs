@@ -39,6 +39,49 @@ impl SeaEventRepo {
         Ok(res.id)
     }
 
+    pub async fn insert_batch(
+        db: &DatabaseConnection,
+        property_id: &str,
+        stream_id: Option<&str>,
+        events: &[CanonicalEvent],
+    ) -> Result<usize, DbErr> {
+        if events.is_empty() {
+            return Ok(0);
+        }
+        let active_models: Vec<raw_events::ActiveModel> = events
+            .iter()
+            .map(|event| {
+                let params_json =
+                    serde_json::to_string(&event.event_params).unwrap_or_else(|_| "{}".to_string());
+                let user_props_json = serde_json::to_string(&event.user_properties).ok();
+
+                raw_events::ActiveModel {
+                    id: sea_orm::ActiveValue::NotSet,
+                    property_id: Set(property_id.to_string()),
+                    stream_id: Set(stream_id.map(|s| s.to_string())),
+                    client_id: Set(event.client_id.clone()),
+                    user_id: Set(event.user_id.clone()),
+                    session_id: Set(event.session_id),
+                    session_number: Set(event.session_number),
+                    event_name: Set(event.event_name.clone()),
+                    timestamp_micros: Set(event.timestamp_micros),
+                    event_params_json: Set(params_json),
+                    user_properties_json: Set(user_props_json),
+                    consent_state: Set(event.consent_state.clone()),
+                    consent_detail: Set(event.consent_detail.clone()),
+                    is_conversion: Set(if event.is_conversion { 1 } else { 0 }),
+                    is_modeled: Set(0),
+                }
+            })
+            .collect();
+
+        let count = active_models.len();
+        for chunk in active_models.chunks(3000) {
+            raw_events::Entity::insert_many(chunk.to_vec()).exec(db).await?;
+        }
+        Ok(count)
+    }
+
     pub async fn get_recent_events(
         db: &DatabaseConnection,
         property_id: &str,

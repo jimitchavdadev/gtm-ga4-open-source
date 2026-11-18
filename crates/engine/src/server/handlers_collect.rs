@@ -50,6 +50,16 @@ fn process_raw_hit(state: &AppState, mut raw: String) {
             .unwrap_or("default_prop")
             .to_string();
         let _ = state.repo.insert_event(&property_id, None, &ev);
+        let sea_db = state.sea_db.clone();
+        tokio::spawn(async move {
+            let _ = crate::db::sea::event_repo::SeaEventRepo::insert_event(
+                &sea_db,
+                &property_id,
+                None,
+                &ev,
+            )
+            .await;
+        });
     }
 }
 
@@ -127,6 +137,7 @@ pub async fn handle_mp_collect(
         .unwrap_or("anonymous");
 
     if let Some(events) = payload.get("events").and_then(|e| e.as_array()) {
+        let mut parsed_events = Vec::with_capacity(events.len());
         for ev_obj in events {
             let event_name = ev_obj.get("name").and_then(|v| v.as_str()).unwrap_or("unknown");
             let mut event = crate::wire::model::CanonicalEvent::default();
@@ -140,8 +151,16 @@ pub async fn handle_mp_collect(
                 }
             }
 
-            let _ = state.repo.insert_event("default_prop", None, &event);
+            parsed_events.push(event);
         }
+
+        let _ = crate::db::sea::event_repo::SeaEventRepo::insert_batch(
+            &state.sea_db,
+            "default_prop",
+            None,
+            &parsed_events,
+        )
+        .await;
     }
 
     StatusCode::NO_CONTENT

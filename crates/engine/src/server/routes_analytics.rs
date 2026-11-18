@@ -12,7 +12,7 @@ use super::handlers_diagnostics_annotations::{
 use super::handlers_identity::handle_get_identity_mode;
 use super::handlers_reports::{
     handle_attribution_report, handle_bigquery_export, handle_exploration_report,
-    handle_funnel_report, handle_realtime,
+    handle_funnel_report, handle_realtime, handle_standard_report,
 };
 use axum::{
     routing::{get, post},
@@ -81,6 +81,14 @@ pub fn build_analytics_routes() -> Router<Arc<AppState>> {
             post(handle_create_user_deletion),
         )
         // Standard First-Party Paths
+        .route(
+            "/api/v1/properties/{id}/reports/standard",
+            get(handle_standard_report),
+        )
+        .route(
+            "/api/v1/analytics/properties/{id}/reports/standard",
+            get(handle_standard_report),
+        )
         .route(
             "/api/v1/properties/{id}/identity",
             get(handle_get_identity_mode),

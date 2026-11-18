@@ -1,14 +1,21 @@
 use sea_orm::{
-    ActiveModelTrait, ConnectionTrait, Database, DatabaseConnection, DbBackend, DbErr, EntityTrait,
-    Schema, Set,
+    ActiveModelTrait, ConnectOptions, ConnectionTrait, Database, DatabaseConnection, DbBackend,
+    DbErr, EntityTrait, Schema, Set,
 };
+use std::time::Duration;
 use super::{
     accounts, annotations, container_entities, container_versions, containers, data_streams,
     properties, raw_events, workspaces,
 };
 
 pub async fn connect_sea_database(db_url: &str) -> Result<DatabaseConnection, DbErr> {
-    let db = Database::connect(db_url).await?;
+    let mut opt = ConnectOptions::new(db_url.to_owned());
+    opt.max_connections(80)
+        .min_connections(10)
+        .sqlx_logging(false)
+        .connect_timeout(Duration::from_secs(10))
+        .acquire_timeout(Duration::from_secs(30));
+    let db = Database::connect(opt).await?;
     init_sea_schema(&db).await?;
     seed_default_data(&db).await?;
     Ok(db)

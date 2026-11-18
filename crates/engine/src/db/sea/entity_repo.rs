@@ -80,10 +80,21 @@ impl SeaEntityRepo {
         version_name: &str,
         description: Option<String>,
     ) -> Result<container_versions::Model, DbErr> {
-        let ws = workspaces::Entity::find_by_id(workspace_id)
-            .one(db)
-            .await?
-            .ok_or_else(|| DbErr::Custom("Workspace not found".to_string()))?;
+        let now = chrono::Utc::now().timestamp_millis();
+        let container_id = match workspaces::Entity::find_by_id(workspace_id).one(db).await? {
+            Some(ws) => ws.container_id,
+            None => {
+                let ws = workspaces::ActiveModel {
+                    id: Set(workspace_id.to_string()),
+                    container_id: Set("GTM-OPENSOURCE".to_string()),
+                    name: Set("Default Workspace".to_string()),
+                    is_default: Set(1),
+                    created_at: Set(now),
+                };
+                let _ = ws.insert(db).await;
+                "GTM-OPENSOURCE".to_string()
+            }
+        };
 
         let entities = container_entities::Entity::find()
             .filter(container_entities::Column::WorkspaceId.eq(workspace_id))
@@ -93,11 +104,10 @@ impl SeaEntityRepo {
         let entities_json = serde_json::to_string(&entities)
             .map_err(|e| DbErr::Custom(e.to_string()))?;
 
-        let now = chrono::Utc::now().timestamp_millis();
         let version_id = format!("ver_{}", now);
         let active = container_versions::ActiveModel {
             id: Set(version_id),
-            container_id: Set(ws.container_id),
+            container_id: Set(container_id),
             name: Set(version_name.to_string()),
             description: Set(description),
             entities_json: Set(entities_json),

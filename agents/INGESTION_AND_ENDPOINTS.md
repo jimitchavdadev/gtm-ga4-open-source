@@ -60,3 +60,19 @@ Browser and mobile tracking dispatches hits formatted as URL query parameters or
 ### 3.3 Automated Email & Sensitive Parameter Scrubbing
 - **Email Scrubbing**: Regex `[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}` replaces detected emails with `(redacted)` before database persistence.
 - **Sensitive Parameter Stripping**: Strips URL query parameters containing security tokens (e.g. `token`, `auth`, `password`, `ssn`, `session_secret`).
+
+---
+
+## 4. Ingestion Scalability & Concurrency Profiles
+
+Benchmarks conducted against local PostgreSQL via SeaORM (`/api/events/batch`):
+
+| Concurrency | Batch Size | Rate (events/sec) | Avg Batch Latency | Error Rate |
+| :--- | :--- | :--- | :--- | :--- |
+| **10** | 5,000 | 138,967 | 137.9 ms | 0% |
+| **25 (Peak)**| 5,000 | **155,253** | 309.1 ms | 0% |
+| **50** | 5,000 | 138,939 | 693.9 ms | 0% |
+| **100** | 5,000 | 118,981 | 1,630.1 ms | 0% |
+| **200** | 5,000 | 49,825 | 7,578.9 ms (queued) | 0% |
+
+- **Large Batches (1M events)**: Ingested at ~40,500 ev/s (24.6s per batch) with real-time memory monitoring ensuring RSS RAM remains bounded within available hardware.

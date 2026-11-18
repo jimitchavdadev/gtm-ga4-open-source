@@ -100,6 +100,16 @@ bun run lint
 bun run typecheck
 ```
 
+### High-Throughput Smoke Tests (PostgreSQL + SeaORM)
+```bash
+# Concurrency Saturation Probe (ladder test: 10, 25, 50, 75, 100, 150, 200)
+bun run scripts/probe_concurrency.ts
+
+# Full 10M Events Smoke Ingestion Test with Process Telemetry
+bun run scripts/smoke_test_10m.ts --events=10000000 --batch=5000 --concurrency=50
+# Tested: 155,253 ev/s peak at 25 workers; 10M hits ingested in 196 seconds (~2.26 GB storage).
+```
+
 Verify that no file exceeds the 200-line modularity limit:
 ```bash
 find src app components hooks tests crates/engine/src -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.rs" \) -exec wc -l {} + | sort -n

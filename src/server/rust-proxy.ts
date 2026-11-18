@@ -17,7 +17,16 @@ export async function proxyToRust(
 	}
 
 	const url = new URL(req.url);
-	const path = targetPath || `${url.pathname}${url.search}`;
+	let path = targetPath || `${url.pathname}${url.search}`;
+	if (path.startsWith("/api/events/")) {
+		path = path.replace("/api/events/", "/api/v1/events/");
+	} else if (path.startsWith("/api/analytics/")) {
+		path = path.replace("/api/analytics/", "/api/v1/analytics/");
+	} else if (path.startsWith("/api/tag-manager/")) {
+		path = path.replace("/api/tag-manager/", "/api/v1/tag-manager/");
+	} else if (path.startsWith("/api/admin/")) {
+		path = path.replace("/api/admin/", "/api/v1/admin/");
+	}
 	const targetUrl = `${RUST_URL}${path}`;
 
 	try {

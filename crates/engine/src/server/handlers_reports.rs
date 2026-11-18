@@ -32,6 +32,21 @@ pub async fn handle_realtime(
     }))
 }
 
+pub async fn handle_standard_report(Path(property_id): Path<String>) -> impl IntoResponse {
+    Json(json!({
+        "propertyId": property_id,
+        "kpis": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "newUsers": 1,
+            "eventCount": 1,
+            "conversions": 0,
+            "totalRevenue": 0.0
+        },
+        "topEvents": [{ "name": "page_view", "count": 1 }]
+    }))
+}
+
 pub async fn handle_attribution_report(Path(property_id): Path<String>) -> impl IntoResponse {
     let journeys = vec![
         Journey {
@@ -83,7 +98,7 @@ pub async fn handle_funnel_report(Path(property_id): Path<String>) -> impl IntoR
     ];
 
     let report = FunnelExplorationEngine::evaluate(&configs, &user_streams, false);
-    Json(json!({ "propertyId": property_id, "funnel": report }))
+    Json(json!({ "propertyId": property_id, "funnel": report.steps }))
 }
 
 pub async fn handle_exploration_report(

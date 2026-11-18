@@ -10,17 +10,37 @@ use std::sync::Arc;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
 
-    let db_path = std::env::var("DATABASE_PATH").unwrap_or_else(|_| "analytics.db".to_string());
-    let sea_url = if db_path == ":memory:" {
+    let raw_db = std::env::var("DATABASE_URL")
+        .or_else(|_| std::env::var("DATABASE_PATH"))
+        .unwrap_or_else(|_| "analytics.db".to_string());
+
+    let sea_url = if raw_db == ":memory:" {
         "sqlite::memory:".to_string()
-    } else if db_path.starts_with("sqlite:") || db_path.starts_with("postgres:") || db_path.starts_with("mysql:") {
-        db_path.clone()
+    } else if raw_db.starts_with("sqlite:")
+        || raw_db.starts_with("postgres:")
+        || raw_db.starts_with("postgresql:")
+        || raw_db.starts_with("mysql:")
+    {
+        raw_db.clone()
     } else {
-        format!("sqlite://{}?mode=rwc", db_path)
+        format!("sqlite://{}?mode=rwc", raw_db)
     };
 
     let sea_db = connect_sea_database(&sea_url).await?;
-    let pool = DatabasePool::new_file(&db_path)?;
+    let pool = if sea_url.starts_with("postgres:")
+        || sea_url.starts_with("postgresql:")
+        || sea_url.starts_with("mysql:")
+        || sea_url == "sqlite::memory:"
+    {
+        DatabasePool::new_in_memory()?
+    } else {
+        let path = sea_url
+            .trim_start_matches("sqlite://")
+            .split('?')
+            .next()
+            .unwrap_or("analytics.db");
+        DatabasePool::new_file(path)?
+    };
     let repo = EventRepository::new(pool.clone());
     let state = Arc::new(AppState {
         repo,
