@@ -84,6 +84,8 @@ gtm-ga4-open-source/
 │   │   │   ├── connectors.rs  # Multi-DB config (SQLite, Postgres, MySQL)
 │   │   │   ├── sea/           # SeaORM entity definitions & migrations
 │   │   │   └── sea_db.rs      # SeaORM database connection & schema bootstrap
+│   │   ├── kafka/             # Kafka producer client & background consumer worker
+│   │   ├── redis_store/       # Redis HyperLogLog realtime tracking & report cache
 │   │   ├── ga4/               # Sessionization, custom definitions, validation
 │   │   ├── gtm/               # DataLayer deep-merge, Macro DAG, trigger evaluation
 │   │   └── server/
@@ -207,3 +209,9 @@ The repository provides automated scripts for stress-testing ingestion with live
 - **High-Concurrency Resilience**: At **200 concurrent workers**, sustained **260,788 events/sec** with Kafka vs 49,825 events/sec direct PostgreSQL (**5.2x speedup** under pool pressure).
 - **Sub-50ms Edge Ingestion**: **46.4 ms** average batch latency at 10 workers (vs 137.9 ms direct PostgreSQL).
 - **Environment Flags**: Enable streaming via `KAFKA_BROKERS=127.0.0.1:9092`, `KAFKA_TOPIC=analytics_events`, `KAFKA_GROUP_ID=analytics_consumer_group`. If unset, automatically falls back to direct database writes.
+
+### Redis Realtime HyperLogLog & Caching Layer
+- **Realtime Active Users**: Sub-millisecond $O(1)$ cardinality calculation using Redis HyperLogLog (`PFADD` / `PFCOUNT`) across 30-minute and 5-minute sliding windows.
+- **Top Events Ranking**: Maintained dynamically via Redis Sorted Sets (`ZINCRBY` / `ZREVRANGE ... WITHSCORES`).
+- **Standard Report Caching**: 60-second TTL cache for expensive analytics reports (`GET` / `SET EX`).
+- **Environment Flags**: Enable Redis via `REDIS_URL=redis://127.0.0.1:6379`. If unset or unreachable, seamlessly falls back to direct SeaORM queries.

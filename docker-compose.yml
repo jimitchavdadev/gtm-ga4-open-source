@@ -10,10 +10,29 @@ services:
     environment:
       - PORT=8080
       - DATABASE_URL=sqlite:///data/analytics.db?mode=rwc
+      - REDIS_URL=redis://redis:6379
     volumes:
       - analytics_data:/data
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/api/v1/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: analytics-redis-store
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    profiles:
+      - full
+      - redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -35,3 +54,4 @@ services:
 
 volumes:
   analytics_data:
+  redis_data:

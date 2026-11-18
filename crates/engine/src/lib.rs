@@ -13,6 +13,7 @@ pub mod kafka;
 pub mod modeling;
 pub mod pipeline;
 pub mod redaction;
+pub mod redis_store;
 pub mod server;
 pub mod session;
 pub mod wire;
