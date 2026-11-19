@@ -1,6 +1,6 @@
-# Open Source Analytics Kit (GTM & GA4 Full Parity)
+# Markov Analytics (GTM & GA4 Full Parity)
 
-An open-source, enterprise-grade, self-hostable analytics and tag management platform built in **TypeScript (Next.js App Router)** and **Rust (Axum + SeaORM)** on [Bun](https://bun.sh), providing 100% functional parity with **Google Tag Manager (GTM)** and **Google Analytics 4 (GA4)**, implementing both Standard and 360 Enterprise tiers.
+An open-source, enterprise-grade, self-hostable analytics and tag management platform built in **TypeScript (Next.js App Router)** and **Rust (Axum + SeaORM)** on [Bun](https://bun.sh), providing 100% functional parity with **Google Tag Manager (GTM)** and **Google Analytics 4 (GA4)**, implementing both Standard and 360 Enterprise tiers. Named after **Andrei Markov**, reflecting the mathematical Markov Chain and Shapley Value models powering its multi-touch algorithmic attribution engine.
 
 Featuring a multi-database backend powered by **SeaORM** (PostgreSQL, MySQL, SQLite), first-party **Anti-Adblock cloaking**, and custom platform endpoints. Strictly verified with Biome linting, TypeScript compiler checks, and modular architecture where **every single file is kept under 200 lines**.
 
@@ -47,8 +47,8 @@ Featuring a multi-database backend powered by **SeaORM** (PostgreSQL, MySQL, SQL
 ### Option 1: 1-Command Docker Compose (Production Ready)
 ```bash
 # Clone and start full stack in background
-git clone https://github.com/jimitchavda/gtm-ga4-open-source.git
-cd gtm-ga4-open-source
+git clone https://github.com/jimitchavda/markov-analytics.git
+cd markov-analytics
 docker compose up -d
 ```
 Access the dashboard at **`http://localhost:3000`**.

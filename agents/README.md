@@ -1,6 +1,6 @@
 # Agent Knowledge Base (`agents/`)
 
-Welcome to the **Agent Knowledge Base** for the **Open Source Analytics Kit (GTM & GA4 Full Parity)**. This directory contains modular, exhaustive, and domain-specific architectural context files designed to empower AI coding agents (Antigravity, Cursor, Claude Code, GitHub Copilot, Cline, Windsurf, Devin) and human engineers to reason about, implement, test, and maintain this codebase with zero ambiguity on any machine or device.
+Welcome to the **Agent Knowledge Base** for **Markov Analytics (GTM & GA4 Full Parity)**. This directory contains modular, exhaustive, and domain-specific architectural context files designed to empower AI coding agents (Antigravity, Cursor, Claude Code, GitHub Copilot, Cline, Windsurf, Devin) and human engineers to reason about, implement, test, and maintain this codebase with zero ambiguity on any machine or device.
 
 ---
 

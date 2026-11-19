@@ -26,7 +26,7 @@ export function Navbar({
 			<div className="flex items-center gap-5">
 				<div className="flex items-center gap-2 text-base font-bold text-gray-900">
 					<span className="text-xl text-blue-600">⚡</span>
-					<span>Analytics Platform</span>
+					<span>Markov Analytics</span>
 				</div>
 
 				<div className="flex rounded-full border border-blue-200 bg-blue-50 p-1">

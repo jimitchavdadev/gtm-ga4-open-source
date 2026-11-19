@@ -1,5 +1,5 @@
 {
-  "name": "gtm-ga4-open-source",
+  "name": "markov-analytics",
   "module": "index.ts",
   "type": "module",
   "private": true,

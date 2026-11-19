@@ -1,6 +1,6 @@
 # ONBOARDING.md — Setup & Self-Hosting Guide
 
-This document provides a complete, product-level onboarding guide for developers, system administrators, and platform users setting up **Open Source Google Tag Manager (GTM)** and **Google Analytics 4 (GA4)** across **Web, Android, iOS, and Server** environments.
+This document provides a complete, product-level onboarding guide for developers, system administrators, and platform users setting up **Markov Analytics (GTM & GA4 Full Parity)** across **Web, Android, iOS, and Server** environments.
 
 ---
 
@@ -12,8 +12,8 @@ Deploy and self-host the entire platform with minimal steps using either Docker 
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/jimitchavda/gtm-ga4-open-source.git
-cd gtm-ga4-open-source
+git clone https://github.com/jimitchavda/markov-analytics.git
+cd markov-analytics
 
 # 2. Start full stack in background (Rust Engine + Next.js Gateway + SQLite Volume)
 docker compose up -d

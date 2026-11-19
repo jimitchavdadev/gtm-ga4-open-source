@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — System Architecture & Design
 
-This document details the internal architecture, design principles, component interactions, and data pipelines of the **Open Source Analytics Kit (GTM & GA4 Full Parity)**.
+This document details the internal architecture, design principles, component interactions, and data pipelines of **Markov Analytics (GTM & GA4 Full Parity)**.
 
 ---
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-	title: "Open Source Analytics Kit (GTM & GA4)",
+	title: "Markov Analytics — Self-Hosted GTM & GA4 Platform",
 	description:
 		"Self-hosted analytics platform with full GTM and GA4 functional parity",
 };

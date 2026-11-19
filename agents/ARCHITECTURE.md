@@ -1,6 +1,6 @@
 # System Architecture Specification for Agents
 
-This document provides the definitive architectural blueprint of the **Open Source Analytics Kit (GTM & GA4 Full Parity)**, detailing tier interactions, threading models, data flows, and sub-engine responsibilities.
+This document provides the definitive architectural blueprint of **Markov Analytics (GTM & GA4 Full Parity)**, detailing tier interactions, threading models, data flows, and sub-engine responsibilities.
 
 ---
 

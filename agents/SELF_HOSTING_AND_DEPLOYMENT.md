@@ -10,8 +10,8 @@ This document details 1-command self-hosting methods, containerization specs, en
 Spins up the Rust Axum engine, Next.js presentation gateway, SeaORM database, and persistent volume in the background:
 
 ```bash
-git clone https://github.com/jimitchavda/gtm-ga4-open-source.git
-cd gtm-ga4-open-source
+git clone https://github.com/jimitchavda/markov-analytics.git
+cd markov-analytics
 docker compose up -d
 ```
 Dashboard available at **`http://localhost:3000`**; Rust engine at **`http://localhost:8080`**.

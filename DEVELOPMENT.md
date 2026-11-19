@@ -1,6 +1,6 @@
 # DEVELOPMENT.md — Developer Workflow & Coding Standards
 
-This guide covers setup instructions, architecture standards, coding invariants, and testing practices for developers contributing to the **Open Source Analytics Kit**.
+This guide covers setup instructions, architecture standards, coding invariants, and testing practices for developers contributing to **Markov Analytics**.
 
 ---
 

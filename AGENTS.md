@@ -1,12 +1,12 @@
 # AGENTS.md — Agent & Developer Context Guide
 
-Welcome to the **Open Source Analytics Kit (GTM & GA4 Full Parity)**. This file is the primary context guide for AI agents (Antigravity, Cursor, Claude Code, GitHub Copilot, Windsurf, Cline, Devin) and human engineers working on this repository on any device or environment.
+Welcome to **Markov Analytics (GTM & GA4 Full Parity)**. This file is the primary context guide for AI agents (Antigravity, Cursor, Claude Code, GitHub Copilot, Windsurf, Cline, Devin) and human engineers working on this repository on any device or environment.
 
 ---
 
 ## 1. Project Mission & Architecture
 
-This repository delivers an open-source, enterprise-grade, self-hostable analytics and tag management platform with 100% functional parity with **Google Tag Manager (Standard + 360)** and **Google Analytics 4 (Standard + 360)**.
+This repository delivers an open-source, enterprise-grade, self-hostable analytics and tag management platform with 100% functional parity with **Google Tag Manager (Standard + 360)** and **Google Analytics 4 (Standard + 360)**, named after **Andrei Markov** for its core Markovian attribution modeling.
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ When modifying or adding code, you **MUST** uphold these non-negotiable rules:
 ## 3. Directory Structure & Key Files
 
 ```
-gtm-ga4-open-source/
+markov-analytics/
 ├── AGENTS.md                  # This file (Agent & developer quickstart context)
 ├── agents/                    # Modular, deep agent knowledge base (<domain>.md)
 │   ├── README.md              # Agent system index and reading guide
