@@ -46,6 +46,9 @@ export async function proxyToRust(
 		}
 
 		const resp = await fetch(targetUrl, reqInit);
+		if (resp.headers.get("content-type")?.includes("text/html")) {
+			return handleOfflineTestFallback(req, path);
+		}
 		const respHeaders = new Headers(resp.headers);
 		for (const [k, v] of Object.entries(corsHeaders)) {
 			respHeaders.set(k, v);

@@ -22,6 +22,7 @@ async fn setup_app() -> axum::Router {
         redis_realtime: None,
         redis_cache: None,
         clickhouse: None,
+        archival: None,
     });
     build_router(state)
 }

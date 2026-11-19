@@ -13,6 +13,9 @@ services:
       - REDIS_URL=redis://redis:6379
       - CLICKHOUSE_URL=http://clickhouse:8123
       - CLICKHOUSE_PASSWORD=clickhouse_pass
+      - MINIO_ENDPOINT=http://minio:9002
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=miniopassword
     volumes:
       - analytics_data:/data
     healthcheck:
@@ -63,6 +66,28 @@ services:
       timeout: 3s
       retries: 5
 
+  minio:
+    image: elestio/minio:latest
+    container_name: analytics-minio-archive
+    restart: unless-stopped
+    command: server /data --console-address ":9001" --address ":9002"
+    ports:
+      - "9002:9002"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=miniopassword
+    volumes:
+      - minio_data:/data
+    profiles:
+      - full
+      - archival
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:9002/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   web:
     build:
       context: .
@@ -82,3 +107,4 @@ volumes:
   analytics_data:
   redis_data:
   clickhouse_data:
+  minio_data:

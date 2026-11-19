@@ -98,6 +98,7 @@ async fn test_http_custom_and_cloaked_endpoints() {
         redis_realtime: None,
         redis_cache: None,
         clickhouse: None,
+        archival: None,
     });
     let app = build_router(state);
 

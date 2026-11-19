@@ -85,6 +85,7 @@ async fn test_clickhouse_olap_ingestion_and_kpi_aggregation() {
         redis_realtime: None,
         redis_cache: None,
         clickhouse: Some(Arc::new(client.clone())),
+        archival: None,
     });
     let app = build_router(state);
 

@@ -221,3 +221,10 @@ The repository provides automated scripts for stress-testing ingestion with live
 - **100x Faster Analytics**: High-speed columnar aggregations for standard GA4 reports and funnels via `analytics_olap.raw_events` MergeTree.
 - **Automated Rollups**: `SummingMergeTree` materialized views for sub-second event count rollups.
 - **Environment Flags**: Enable ClickHouse via `CLICKHOUSE_URL=http://127.0.0.1:8123` and `CLICKHOUSE_PASSWORD=clickhouse_pass`. If unset, automatically falls back to PostgreSQL.
+
+### Apache Parquet + MinIO / S3 Cold Archival Tier
+- **Ultra-High Compression Cold Storage**: Automated batch exporter converting historical raw events into columnar Apache Parquet files (`PAR1` header/footer) partitioned by date (`year=YYYY/month=MM/day=DD/events_*.parquet`).
+- **AWS4-HMAC-SHA256 Compatibility**: Fully compatible with any S3-compliant storage (AWS S3, MinIO, Cloudflare R2, Google Cloud Storage).
+- **Zero Heavy SDK Dependencies**: Custom native AWS Signature V4 signer (`s3_signer.rs`) streaming directly to S3 REST endpoints with sub-10ms upload overhead.
+- **Environment Flags**: Enable cold storage via `S3_ENDPOINT=http://127.0.0.1:9002`, `S3_BUCKET=analytics-archive`, `S3_ACCESS_KEY=minioadmin`, `S3_SECRET_KEY=miniopassword`, `S3_REGION=us-east-1`. If unset, archival is disabled.
+

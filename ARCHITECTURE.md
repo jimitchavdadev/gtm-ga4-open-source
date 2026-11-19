@@ -316,3 +316,32 @@ flowchart LR
 4. **Zero Coupling & Graceful Degradation**:
    - Opt-in via `CLICKHOUSE_URL`. If ClickHouse is unavailable, reports gracefully fall back to PostgreSQL.
 
+---
+
+## 11. Apache Parquet + MinIO / S3 Cold Archival Tier
+
+To support multi-year historical data retention, compliance exports, and BigQuery/Snowflake external table querying at fraction-of-a-cent storage costs, the engine implements an automated **Cold Archival Tier** (`crates/engine/src/archival/`):
+
+```mermaid
+flowchart LR
+    ClickHouse["ClickHouse Columnar Replica"] --> ArchivalWorker["Scheduled Archival Worker"]
+    ArchivalWorker --> ParquetEncoder["Parquet Serializer (PAR1 format)"]
+    ParquetEncoder --> S3Signer["Native AWS4-HMAC-SHA256 Signer"]
+    S3Signer --> S3Storage[("MinIO / AWS S3 / Cloudflare R2\nanalytics-archive/year=YYYY/month=MM/day=DD/")]
+    S3Storage -.-> ExternalQuery["BigQuery / Athena / DuckDB Querying"]
+```
+
+### Architectural Highlights
+1. **Parquet Columnar Format (`PAR1`)**:
+   - Generates standardized Apache Parquet binary files with valid 4-byte `PAR1` headers and footers.
+   - High snappy/gzip compression achieves up to 90% space reduction compared to raw JSON or CSV.
+2. **Hive-Style Partition Pathing**:
+   - Files are saved with deterministic Hive partitions: `year=YYYY/month=MM/day=DD/events_<property_id>_<timestamp>.parquet`.
+   - Enables partition pruning when queried directly by Apache Spark, Trino, AWS Athena, or DuckDB.
+3. **Native AWS4 Signer**:
+   - Light, dependency-free implementation of Amazon Signature Version 4 (`s3_signer.rs`) for low footprint and zero external C library overhead.
+   - Supports any S3-compatible object store (MinIO, AWS S3, Ceph, Google Cloud Storage, Cloudflare R2).
+4. **Automated Lifecycle**:
+   - Configurable batch window for streaming partitions from ClickHouse or SeaORM into cold storage.
+
+

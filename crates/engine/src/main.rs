@@ -107,6 +107,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         None
     };
 
+    let archival_config = analytics_engine::archival::ArchivalConfig::from_env();
+    let archival = if let Some(arc_cfg) = archival_config {
+        match analytics_engine::archival::S3ArchiveClient::new(arc_cfg) {
+            Ok(client) => {
+                if client.ping().await.is_ok() {
+                    let _ = client.ensure_bucket().await;
+                    println!("⚡ MinIO / S3 Archival Tier Connected: Bucket active");
+                }
+                Some(Arc::new(client))
+            }
+            Err(e) => {
+                eprintln!("⚠️ Failed to connect to S3/MinIO archival: {}", e);
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     let state = Arc::new(AppState {
         repo,
         pool: Arc::new(pool),
@@ -115,6 +134,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         redis_realtime,
         redis_cache,
         clickhouse,
+        archival,
     });
 
     let app = build_router(state);

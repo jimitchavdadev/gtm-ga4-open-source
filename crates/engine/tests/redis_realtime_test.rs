@@ -90,6 +90,7 @@ async fn test_http_realtime_with_redis_integration() {
         redis_realtime: Some(tracker.clone()),
         redis_cache: Some(cache),
         clickhouse: None,
+        archival: None,
     });
     let app = build_router(state);
 

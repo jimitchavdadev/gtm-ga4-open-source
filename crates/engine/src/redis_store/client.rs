@@ -11,7 +11,11 @@ pub struct RedisClient {
 impl RedisClient {
     pub async fn new(config: RedisConfig) -> Result<Self, RedisError> {
         let client = Client::open(config.url.as_str())?;
-        let manager = ConnectionManager::new(client).await?;
+        let manager_fut = ConnectionManager::new(client);
+        let manager = tokio::time::timeout(std::time::Duration::from_secs(1), manager_fut)
+            .await
+            .map_err(|_| RedisError::from((redis::ErrorKind::IoError, "Connection timeout")))?;
+        let manager = manager?;
         Ok(Self { config, manager })
     }
 

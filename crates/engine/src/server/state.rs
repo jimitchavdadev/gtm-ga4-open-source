@@ -13,4 +13,5 @@ pub struct AppState {
     pub redis_realtime: Option<Arc<RealtimeTracker>>,
     pub redis_cache: Option<Arc<ReportCache>>,
     pub clickhouse: Option<Arc<crate::clickhouse::ClickHouseClient>>,
+    pub archival: Option<Arc<crate::archival::S3ArchiveClient>>,
 }
