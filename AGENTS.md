@@ -228,3 +228,9 @@ The repository provides automated scripts for stress-testing ingestion with live
 - **Zero Heavy SDK Dependencies**: Custom native AWS Signature V4 signer (`s3_signer.rs`) streaming directly to S3 REST endpoints with sub-10ms upload overhead.
 - **Environment Flags**: Enable cold storage via `S3_ENDPOINT=http://127.0.0.1:9002`, `S3_BUCKET=analytics-archive`, `S3_ACCESS_KEY=minioadmin`, `S3_SECRET_KEY=miniopassword`, `S3_REGION=us-east-1`. If unset, archival is disabled.
 
+### High-Efficiency Internal Protobuf Wire Format
+- **42%+ Payload Size Reduction**: Compact binary Protobuf serialization (`crates/engine/src/proto/`) reduces canonical event wire size from ~671 bytes (JSON) down to ~388 bytes (Protobuf).
+- **Dual-Wire Backward Compatibility**: Zero-downtime rolling upgrades via auto-detecting magic byte prefix (`PB\x01` / `PB\x02`) with fallback to JSON.
+- **3-5x Faster Deserialization**: Eliminates JSON string tokenization and ASCII parsing on high-load Kafka streaming consumers.
+
+

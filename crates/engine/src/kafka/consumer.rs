@@ -41,7 +41,7 @@ impl KafkaConsumerWorker {
                 match tokio::time::timeout(flush_interval, self.consumer.recv()).await {
                     Ok(Ok(m)) => {
                         if let Some(payload) = m.payload() {
-                            if let Ok(ev) = serde_json::from_slice::<CanonicalEvent>(payload) {
+                            if let Ok(ev) = crate::proto::decode_event(payload) {
                                 buffer.push(ev);
                             }
                         }

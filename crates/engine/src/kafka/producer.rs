@@ -30,7 +30,7 @@ impl KafkaProducerClient {
     }
 
     pub async fn send_event(&self, event: &CanonicalEvent) -> Result<(), String> {
-        let payload = serde_json::to_string(event).map_err(|e| e.to_string())?;
+        let payload = crate::proto::encode_event(event);
         let record = FutureRecord::to(&self.topic)
             .payload(&payload)
             .key(&event.client_id);
@@ -50,16 +50,15 @@ impl KafkaProducerClient {
 
         let mut delivery_futures = Vec::with_capacity(events.len());
         for ev in events {
-            if let Ok(payload) = serde_json::to_string(ev) {
-                let record = FutureRecord::to(&self.topic)
-                    .payload(&payload)
-                    .key(&ev.client_id);
+            let payload = crate::proto::encode_event(ev);
+            let record = FutureRecord::to(&self.topic)
+                .payload(&payload)
+                .key(&ev.client_id);
 
-                match self.producer.send_result(record) {
-                    Ok(delivery_future) => delivery_futures.push(delivery_future),
-                    Err((err, _)) => {
-                        eprintln!("Kafka send_result error: {}", err);
-                    }
+            match self.producer.send_result(record) {
+                Ok(delivery_future) => delivery_futures.push(delivery_future),
+                Err((err, _)) => {
+                    eprintln!("Kafka send_result error: {}", err);
                 }
             }
         }

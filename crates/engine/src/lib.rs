@@ -14,6 +14,7 @@ pub mod identity;
 pub mod kafka;
 pub mod modeling;
 pub mod pipeline;
+pub mod proto;
 pub mod redaction;
 pub mod redis_store;
 pub mod server;
